@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeautyReuse Scanner</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- TensorFlow.js y Teachable Machine Image Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+    
+    <!-- Cursiva tipo pincelada elegante (Great Vibes), Serif elegante, Sans-serif limpia -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bg-pastel': '#FDFBF7',
+                        'pastel-pink': '#F9E4EB',
+                        'pastel-blue': '#E5F0F9',
+                        'pastel-green': '#E2F3E6', 
+                        'pastel-red': '#FFD1D1', 
+                        'pastel-lilac': '#C8B6FF',
+                        'pastel-lilac-light': '#E9E3FF',
+                        'text-main': '#4A4A4A',
+                        'text-light': '#8A8A8A'
+                    },
+                    fontFamily: {
+                        'cursive': ['Great Vibes', 'cursive'],
+                        'elegant': ['Playfair Display', 'serif'],
+                        'sans': ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(249, 228, 235, 0.7) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(229, 240, 249, 0.7) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
+        }
+
+        .fade-in {
+            animation: fadeInAnim 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        @keyframes fadeInAnim {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .float-anim {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #F9E4EB; border-radius: 10px; }
+        
+        .loader-spinner {
+            border-top-color: #F9E4EB;
+            border-right-color: #C8B6FF;
+            border-bottom-color: #E2F3E6;
+            border-left-color: #FFD1D1;
+        }
+        
+        .diy-card {
+            transition: all 0.4s ease;
+        }
+        .diy-card:hover {
+            transform: scale(1.02) translateY(-4px);
+            box-shadow: 0 12px 24px rgba(200, 182, 255, 0.25);
+        }
+    </style>
+</head>
+<body class="text-text-main font-sans min-h-screen flex flex-col items-center overflow-x-hidden">
+
+    <!-- Pantalla de Carga -->
+    <div id="loader" class="fixed inset-0 bg-white/95 z-50 flex flex-col items-center justify-center backdrop-blur-md transition-opacity duration-700">
+        <div class="animate-spin rounded-full h-16 w-16 border-4 loader-spinner border-solid mb-8"></div>
+        <h2 class="font-cursive text-5xl md:text-6xl text-text-main">Despertando la magia...</h2>
+        <p class="font-sans text-sm text-text-light mt-4 tracking-widest uppercase">Cargando Inteligencia Artificial</p>
+    </div>
+
+    <!-- Header -->
+    <header class="w-full pt-16 pb-8 px-4 text-center z-10 relative flex flex-col items-center">
+        <h1 class="text-7xl md:text-8xl font-cursive text-text-main tracking-normal drop-shadow-sm">BeautyReuse Scanner</h1>
+        <p class="text-xs mt-4 text-text-light max-w-lg mx-auto font-sans tracking-widest uppercase letter-spacing-2">
+            Descubre el destino perfecto para tus envases
+        </p>
+    </header>
+
+    <main class="w-full max-w-5xl p-4 md:p-8 flex flex-col items-center gap-10 z-10 relative">
+        
+        <!-- Área de Entrada con Decoración del Personaje -->
+        <div class="relative w-full max-w-4xl">
+            
+            <!-- Personaje Flotante cargado desde imagen -->
+            <div class="absolute -top-16 right-4 md:-top-20 md:right-10 float-anim z-20 flex flex-col items-center">
+                <div class="bg-white px-5 py-2 rounded-full shadow-md text-xs font-sans font-medium text-text-main mb-3 border border-gray-100 tracking-widest uppercase">
+                    ¡Tú puedes!
+                </div>
+                <!-- Aquí se carga "descarga (11).jpg" u otra de tus imágenes en un marco muy premium -->
+                <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-xl bg-pastel-pink flex items-center justify-center">
+                    <img src="descarga (11).jpg" alt="Personaje Skincare" class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            <div class="w-full glass-panel rounded-[2.5rem] p-8 md:p-12 flex flex-col md:flex-row gap-10 justify-center items-center relative z-10 mt-6">
+                <!-- Contenedor de la Cámara -->
+                <div class="flex flex-col items-center gap-6">
+                    <div id="webcam-container" class="w-64 h-64 md:w-72 md:h-72 bg-white rounded-full shadow-inner border-8 border-pastel-pink/30 flex items-center justify-center overflow-hidden relative transition-all duration-300">
+                        <span id="cam-placeholder" class="text-text-light text-sm text-center px-6 font-elegant italic">La cámara aparecerá aquí</span>
+                    </div>
+                    <button onclick="setupWebcam()" id="cam-btn" disabled
+                            class="bg-white hover:bg-pastel-pink text-text-main font-sans font-medium text-sm tracking-widest uppercase py-3 px-8 rounded-full transition-all duration-300 shadow-sm border border-pink-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                        Usar Cámara
+                    </button>
+                </div>
+
+                <div class="text-pastel-pink font-elegant italic text-2xl">o</div>
+
+                <!-- Contenedor de Subida de Imagen -->
+                <div class="flex flex-col items-center gap-6">
+                    <div class="w-64 h-64 md:w-72 md:h-72 bg-white rounded-full shadow-inner border-8 border-pastel-blue/30 flex items-center justify-center overflow-hidden relative">
+                        <img id="image-preview" class="w-full h-full object-cover hidden" alt="Vista previa">
+                        <span id="img-placeholder" class="text-text-light text-sm text-center px-6 font-elegant italic">Sube una foto del envase</span>
+                    </div>
+                    <label for="image-upload" id="upload-label"
+                           class="bg-white hover:bg-pastel-blue text-text-main font-sans font-medium text-sm tracking-widest uppercase py-3 px-8 rounded-full transition-all duration-300 shadow-sm border border-blue-100 cursor-pointer disabled-label">
+                        Subir Foto
+                    </label>
+                    <input type="file" id="image-upload" accept="image/*" class="hidden" onchange="handleImageUpload(event)" disabled>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botón de Inferencia -->
+        <button onclick="predict()" id="predict-btn" disabled
+                class="hidden mt-2 bg-text-main hover:bg-gray-800 text-white font-sans font-medium tracking-widest uppercase py-4 px-12 rounded-full text-sm shadow-xl transition-transform transform hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed">
+            Analizar Envase
+        </button>
+
+        <!-- Panel de Resultado -->
+        <div id="result-panel" class="hidden w-full glass-panel rounded-[2rem] p-8 md:p-10 mt-4 relative overflow-hidden transition-all duration-500">
+            <div id="status-glow" class="absolute -top-20 -right-20 w-64 h-64 rounded-full blur-3xl opacity-40 -z-10"></div>
+            
+            <div class="text-center mb-10">
+                <p class="font-sans text-xs tracking-widest uppercase text-text-light mb-2">Resultado del Análisis</p>
+                <h2 id="result-title" class="text-3xl md:text-4xl font-elegant font-semibold text-text-main mb-4">Identificando...</h2>
+                <div id="result-badge" class="inline-flex items-center px-5 py-2 rounded-full text-sm font-medium tracking-wide">
+                    <span id="result-subtitle"></span>
+                </div>
+            </div>
+
+            <!-- Contenedor Dinámico: 1 columna si es desecho, 2 columnas si es reutilizable -->
+            <div id="result-grid" class="grid grid-cols-1 gap-10">
+                
+                <!-- Columna Izquierda: Pasos formales -->
+                <div class="bg-white/60 rounded-3xl p-6 md:p-8 border border-white relative shadow-sm">
+                    <h3 id="action-heading" class="font-cursive text-4xl md:text-5xl mb-8 text-center text-text-main">Guía paso a paso</h3>
+                    <div id="action-steps" class="flex flex-col gap-8 relative">
+                        <!-- Los pasos formales se llenan vía JS -->
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Ideas DIY -->
+                <div id="diy-section" class="hidden bg-pastel-lilac-light/30 rounded-3xl p-6 md:p-8 border border-pastel-lilac shadow-sm relative">
+                    <h3 class="font-cursive text-4xl md:text-5xl mb-8 text-center text-indigo-900">Inspiración DIY</h3>
+                    <div id="diy-ideas-list" class="flex flex-col gap-5">
+                        <!-- Las ideas DIY detalladas y con kaomojis se llenan vía JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script Principal -->
+    <script>
+        const MODEL_URL = "https://teachablemachine.withgoogle.com/models/7N9IPln6v/";
+        
+        // Base de conocimientos sin emojis, con kaomojis e instrucciones detalladas
+        const knowledgeBase = {
+            'tarro': {
+                status: 'reusable',
+                title: 'Tarro de Skincare',
+                colorClass: 'bg-pastel-green text-green-800',
+                glowColor: 'bg-green-400',
+                steps: [
+                    { title: "Limpieza Profunda", desc: "Retira los restos con una espátula. Lava el interior con agua tibia y jabón neutro." },
+                    { title: "Desinfección", desc: "Pasa un algodón humedecido con un poco de alcohol por el interior y deja secar al aire libre." },
+                    { title: "Segunda Vida", desc: "Prepáralo para rellenar con nuevos productos o para utilizarlo en proyectos de organización del hogar." }
+                ],
+                diyIdeas: [
+                    "<strong class='text-indigo-500 block mb-1 text-lg font-elegant'>(๑>◡<๑) Organizador de joyería</strong><span class='text-gray-700 leading-relaxed block'>Seca perfectamente el interior del tarro y utilízalo en tu tocador para proteger y guardar tus anillos, cadenas delgadas y aretes pequeños.</span>",
+                    "<strong class='text-indigo-500 block mb-1 text-lg font-elegant'>(✿◠‿◠) Velita aromática casera</strong><span class='text-gray-700 leading-relaxed block'>Derrite cera de soya a baño maría, añade 15 gotas de tu aceite esencial favorito (como lavanda o vainilla) y viértelo en el tarro limpio sosteniendo una mecha en el centro hasta que solidifique.</span>",
+                    "<strong class='text-indigo-500 block mb-1 text-lg font-elegant'>(✯◡✯) Porta-crema para viajes</strong><span class='text-gray-700 leading-relaxed block'>Ideal para rellenar con tu crema corporal favorita o mascarilla capilar comprada a granel, ahorrando espacio valioso en tu equipaje de mano.</span>"
+                ]
+            },
+            'dispensador': {
+                status: 'reusable',
+                title: 'Envase con Dispensador',
+                colorClass: 'bg-pastel-green text-green-800',
+                glowColor: 'bg-green-400',
+                steps: [
+                    { title: "Purgado del Dosificador", desc: "Coloca el mecanismo en agua tibia con jabón y bombea repetidas veces hasta que el agua salga completamente limpia." },
+                    { title: "Remojo", desc: "Deja remojando el envase y la bomba en agua con un chorrito de vinagre blanco durante quince minutos." },
+                    { title: "Reutilización", desc: "Una vez completamente seco, es totalmente seguro para almacenar y dosificar otros líquidos." }
+                ],
+                diyIdeas: [
+                    "<strong class='text-indigo-500 block mb-1 text-lg font-elegant'>(｡♥‿♥｡) Envase para jabón líquido</strong><span class='text-gray-700 leading-relaxed block'>Compra repuestos de jabón de manos ecológico (en formato refill) y viértelo utilizando un embudo pequeño para adornar tu lavamanos con un diseño estético.</span>",
+                    "<strong class='text-indigo-500 block mb-1 text-lg font-elegant'>(◕‿◕✿) Alcohol en gel de bolsillo</strong><span class='text-gray-700 leading-relaxed block'>Rellénalo cuidadosamente con gel antibacterial mezclado con una gota de esencia de aloe vera para llevar protección siempre en tu bolso.</span>",
+                    "<strong class='text-indigo-500 block mb-1 text-lg font-elegant'>(☆▽☆) Dosificador para el gimnasio</strong><span class='text-gray-700 leading-relaxed block'>Perfecto para rellenar con tu shampoo o gel de baño favorito extraído de envases de tamaño industrial, facilitando tu rutina post-entrenamiento.</span>"
+                ]
+            },
+            'stick': {
+                status: 'reusable',
+                title: 'Envase en Stick',
+                colorClass: 'bg-pastel-green text-green-800',
+                glowColor: 'bg-green-400',
+                steps: [
+                    { title: "Vaciado Total", desc: "Gira la base del mecanismo hasta el tope. Usa un hisopo limpio para retirar todo el producto sólido restante." },
+                    { title: "Lavado Térmico", desc: "Lava con agua muy caliente para derretir la cera o los residuos densos adheridos a las paredes." },
+                    { title: "Preparación", desc: "Asegúrate de secar de manera exhaustiva el mecanismo giratorio antes de comenzar cualquier proyecto manual." }
+                ],
+                diyIdeas: [
+                    "<strong class='text-indigo-500 block mb-1 text-lg font-elegant'>(♡˙︶˙♡) Bálsamo labial casero</strong><span class='text-gray-700 leading-relaxed block'>Derrite a baño maría una cucharada de manteca de karité pura mezclada con cera de abejas y viértelo en el envase limpio antes de que se enfríe.</span>",
+                    "<strong class='text-indigo-500 block mb-1 text-lg font-elegant'>(˘▾˘) Perfume sólido relajante</strong><span class='text-gray-700 leading-relaxed block'>Mezcla aceite de coco en estado sólido con diez gotas de aceite esencial de lavanda, viértelo en el stick y déjalo enfriar en el refrigerador.</span>",
+                    "<strong class='text-indigo-500 block mb-1 text-lg font-elegant'>(≧◡≦) Crayón reciclado arcoíris</strong><span class='text-gray-700 leading-relaxed block'>Derrite restos de crayones escolares rotos a baño maría y viértelos en capas dentro del envase para crear un crayón multicolor grueso y divertido.</span>"
+                ]
+            },
+            'tubo': {
+                status: 'no_reusable',
+                title: 'Tubo Exprimible',
+                colorClass: 'bg-pastel-red text-red-800',
+                glowColor: 'bg-red-400',
+                steps: [
+                    { title: "Aprovechamiento", desc: "Corta el envase por la mitad con tijeras limpias para aprovechar de manera óptima hasta la última gota de producto." },
+                    { title: "Limpieza Rápida", desc: "Enjuaga ambas mitades con agua abundante para eliminar los químicos residuales que puedan contaminar el proceso de reciclaje." },
+                    { title: "Desecho Responsable", desc: "Debido a su compleja higienización, deposita las partes limpias exclusivamente en tu contenedor de reciclaje de plásticos." }
+                ]
+            },
+            'sobre': {
+                status: 'no_reusable',
+                title: 'Sobre o Sachet',
+                colorClass: 'bg-pastel-red text-red-800',
+                glowColor: 'bg-red-400',
+                steps: [
+                    { title: "Escurrido", desc: "Asegúrate de exprimir y enrollar completamente el interior para extraer toda la esencia o suero del producto." },
+                    { title: "Enjuague (Opcional)", desc: "Si el producto era muy denso, pásale un poco de agua por dentro para evitar desechar químicos líquidos altamente concentrados." },
+                    { title: "Desecho General", desc: "Estos sobres suelen ser de plástico multicapa o metalizados. Deposítalos en el contenedor de basura general, ya que no son reciclables." }
+                ]
+            },
+            'cartón': {
+                status: 'no_reusable',
+                title: 'Empaque de Cartón',
+                colorClass: 'bg-pastel-red text-red-800',
+                glowColor: 'bg-red-400',
+                steps: [
+                    { title: "Inspección", desc: "Verifica minuciosamente que el cartón esté seco y libre de manchas de aceites o cremas." },
+                    { title: "Aplanado", desc: "Desarma cuidadosamente todas las pestañas de la caja y aplánala por completo para reducir su volumen." },
+                    { title: "Reciclaje", desc: "Traslada el cartón limpio y aplanado al contenedor azul o al punto especializado de reciclaje de papel en tu comunidad." }
+                ]
+            }
+        };
+
+        let model, webcam, maxPredictions;
+        let currentMode = null; 
+
+        // 1. Inicialización
+        window.onload = async function() {
+            try {
+                const modelURL = MODEL_URL + "model.json";
+                const metadataURL = MODEL_URL + "metadata.json";
+
+                model = await tmImage.load(modelURL, metadataURL);
+                maxPredictions = model.getTotalClasses();
+                
+                document.getElementById('cam-btn').disabled = false;
+                document.getElementById('image-upload').disabled = false;
+                
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.display = 'none'; }, 700);
+
+            } catch (error) {
+                console.error("Error al cargar el modelo:", error);
+                document.getElementById('loader').innerHTML = `
+                    <h2 class="font-cursive text-5xl text-red-400">Oops...</h2>
+                    <p class="font-sans text-sm text-text-main mt-4 tracking-widest uppercase">Hubo un problema conectando con la IA.</p>
+                `;
+            }
+        }
+
+        // 2. Configurar Webcam
+        async function setupWebcam() {
+            currentMode = 'webcam';
+            const flip = true; 
+            webcam = new tmImage.Webcam(288, 288, flip); 
+            await webcam.setup(); 
+            await webcam.play();
+            window.requestAnimationFrame(loop);
+
+            const wcContainer = document.getElementById("webcam-container");
+            wcContainer.innerHTML = ''; 
+            wcContainer.appendChild(webcam.canvas);
+            
+            wcContainer.classList.add('border-pastel-pink');
+            wcContainer.classList.remove('border-pastel-pink/30', 'border-pastel-blue');
+            document.getElementById('image-preview').classList.add('hidden');
+            document.getElementById('img-placeholder').classList.remove('hidden');
+
+            const predictBtn = document.getElementById('predict-btn');
+            predictBtn.classList.remove('hidden');
+            predictBtn.disabled = false;
+            predictBtn.classList.add('fade-in');
+        }
+
+        async function loop() {
+            webcam.update(); 
+            if(currentMode === 'webcam') {
+                window.requestAnimationFrame(loop);
+            }
+        }
+
+        // 3. Subida de Imagen
+        function handleImageUpload(event) {
+            currentMode = 'image';
+            if (webcam) {
+                webcam.stop(); 
+            }
+
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgPreview = document.getElementById('image-preview');
+                    imgPreview.src = e.target.result;
+                    imgPreview.classList.remove('hidden');
+                    document.getElementById('img-placeholder').classList.add('hidden');
+                    
+                    const predictBtn = document.getElementById('predict-btn');
+                    predictBtn.classList.remove('hidden');
+                    predictBtn.disabled = false;
+                    predictBtn.classList.add('fade-in');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 4. Inferencia
+        async function predict() {
+            if(!model) return;
+
+            let prediction;
+            if(currentMode === 'webcam') {
+                prediction = await model.predict(webcam.canvas);
+            } else if (currentMode === 'image') {
+                const imgElement = document.getElementById('image-preview');
+                prediction = await model.predict(imgElement);
+            }
+
+            let highestProb = 0;
+            let bestClass = "";
+
+            for (let i = 0; i < maxPredictions; i++) {
+                if(prediction[i].probability > highestProb) {
+                    highestProb = prediction[i].probability;
+                    bestClass = prediction[i].className.toLowerCase();
+                }
+            }
+
+            renderResult(bestClass, highestProb);
+        }
+
+        // 5. Mostrar Resultados
+        function renderResult(className, probability) {
+            const panel = document.getElementById('result-panel');
+            const title = document.getElementById('result-title');
+            const subtitle = document.getElementById('result-subtitle');
+            const badge = document.getElementById('result-badge');
+            const stepsContainer = document.getElementById('action-steps');
+            const actionHeading = document.getElementById('action-heading');
+            const glow = document.getElementById('status-glow');
+            const resultGrid = document.getElementById('result-grid');
+            const diySection = document.getElementById('diy-section');
+            const diyList = document.getElementById('diy-ideas-list');
+            
+            // Buscar data
+            let data = null;
+            if(className.includes('tarro')) data = knowledgeBase['tarro'];
+            else if(className.includes('dispensador')) data = knowledgeBase['dispensador'];
+            else if(className.includes('tubo')) data = knowledgeBase['tubo'];
+            else if(className.includes('sobre') || className.includes('bolsa')) data = knowledgeBase['sobre'];
+            else if(className.includes('stick')) data = knowledgeBase['stick'];
+            else if(className.includes('cartón') || className.includes('carton')) data = knowledgeBase['cartón'];
+            else {
+                data = {
+                    title: "Envase Detectado: " + className,
+                    status: 'desconocido',
+                    colorClass: "bg-gray-100 text-gray-800",
+                    glowColor: "bg-gray-300",
+                    steps: [{title: "Análisis pendiente", desc: "No logramos identificar la guía exacta."}]
+                };
+            }
+
+            // Mostrar panel con animación
+            panel.classList.remove('hidden');
+            panel.classList.add('fade-in');
+
+            // Textos
+            title.innerText = data.title;
+            const probText = Math.round(probability * 100) + "% de certeza";
+            
+            // Estilos
+            badge.className = `inline-flex items-center px-6 py-2 rounded-full text-xs font-semibold tracking-widest uppercase transition-colors duration-500 ${data.colorClass}`;
+            subtitle.innerText = data.status === 'reusable' ? `Reutilizable (${probText})` : `No Reutilizable (${probText})`;
+            
+            actionHeading.innerText = data.status === 'reusable' ? "Pasos de Preparación" : "Guía de Desecho Responsable";
+            glow.className = `absolute -top-20 -right-20 w-64 h-64 rounded-full blur-3xl opacity-30 -z-10 transition-colors duration-500 ${data.glowColor}`;
+
+            // --- Llenar Pasos (Columna Izquierda) ---
+            stepsContainer.innerHTML = '';
+            const line = document.createElement('div');
+            line.className = "absolute left-5 top-10 bottom-6 w-px bg-gray-200 z-0 hidden md:block";
+            stepsContainer.appendChild(line);
+
+            data.steps.forEach((step, index) => {
+                const stepNum = index + 1;
+                const stepDiv = document.createElement('div');
+                stepDiv.className = "flex gap-4 md:gap-6 items-start relative z-10 fade-in";
+                stepDiv.style.animationDelay = `${index * 0.15}s`;
+                
+                stepDiv.innerHTML = `
+                    <div class="w-12 h-12 rounded-full flex items-center justify-center font-elegant font-bold text-xl flex-shrink-0 shadow-sm bg-white border border-gray-100 text-text-main mt-1">
+                        ${stepNum}
+                    </div>
+                    <div class="pt-2">
+                        <h4 class="font-elegant font-bold text-2xl text-text-main mb-2">${step.title}</h4>
+                        <p class="text-sm font-sans text-gray-600 leading-relaxed">${step.desc}</p>
+                    </div>
+                `;
+                stepsContainer.appendChild(stepDiv);
+            });
+
+            // --- Logica de DIY (Columna Derecha) ---
+            if(data.status === 'reusable' && data.diyIdeas) {
+                // Layout 2 columnas
+                resultGrid.className = "grid grid-cols-1 lg:grid-cols-2 gap-10 items-start";
+                
+                // Mostrar y llenar sección DIY
+                diySection.classList.remove('hidden');
+                diySection.classList.add('fade-in');
+                diyList.innerHTML = '';
+
+                data.diyIdeas.forEach((idea, index) => {
+                    const ideaDiv = document.createElement('div');
+                    // Estilo muy premium para las tarjetas DIY
+                    ideaDiv.className = "diy-card bg-white p-6 rounded-2xl shadow-sm border border-white text-left font-sans text-sm text-text-main";
+                    ideaDiv.style.animationDelay = `${(index * 0.15) + 0.3}s`;
+                    ideaDiv.innerHTML = idea; // InnerHTML permite leer el texto enriquecido de la base de datos
+                    diyList.appendChild(ideaDiv);
+                });
+            } else {
+                // Layout 1 columna
+                resultGrid.className = "grid grid-cols-1 gap-10 max-w-3xl mx-auto";
+                diySection.classList.add('hidden');
+            }
+
+            // Scroll suave
+            setTimeout(() => {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    </script>
+</body>
+</html>
